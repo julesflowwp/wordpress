@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formation Complète - Podia Clone</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .content-editable:focus { outline: 2px solid #10b981; outline-offset: 2px; border-radius: 4px; }
+        .admin-only { display: none; }
+        body.is-admin .admin-only { display: flex; }
+        body.is-admin .admin-only-inline { display: inline-flex; }
+        body.is-admin .admin-only-block { display: block; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100">
+
+    <!-- ============================================== -->
+    <!-- 🔐 TABLE DES UTILISATEURS - MODIFIEZ ICI 🔐 -->
+    <!-- ============================================== -->
+    <script>
+        /*
+        ╔════════════════════════════════════════════════════════════════╗
+        ║                    TABLE DES UTILISATEURS                       ║
+        ║                                                                 ║
+        ║  Ajoutez vos utilisateurs ci-dessous.                          ║
+        ║  Format: { email, password, name, role, avatar }               ║
+        ║                                                                 ║
+        ║  Rôles disponibles:                                            ║
+        ║    - "admin" : peut modifier tout le contenu                   ║
+        ║    - "user"  : peut seulement consulter et prendre des notes   ║
+        ║                                                                 ║
+        ╚════════════════════════════════════════════════════════════════╝
+        */
+        
+        const USERS_DATABASE = [
+            // ===== ADMINISTRATEURS =====
+            {
+                email: "Modo",
+                password: "modo123",
+                name: "Modérateur",
+                role: "admin",
+                avatar: "👨‍💼"
+            },
+            {
+                email: "jules",
+                password: "0000",
+                name: "Julesdevs_",
+                role: "admin",
+                avatar: "👨‍🏫"
+            },
+            
+            // ===== UTILISATEURS STANDARD =====
+            {
+                email: "okami",
+                password: "0000",
+                name: "Utilisateur Test",
+                role: "user",
+                avatar: "👩‍💻"
+            },
+            {
+                email: "marceau",
+                password: "0000",
+                name: "Marie Dupont",
+                role: "user",
+                avatar: "👩‍💻"
+            },
+            {
+                email: "corentin",
+                password: "0000",
+                name: "Pierre Martin",
+                role: "user",
+                avatar: "👩‍💻"
+            },
+            {
+                email: "sophie@example.com",
+                password: "sophie123",
+                name: "Sophie Bernard",
+                role: "user",
+                avatar: "👩‍💻"
+            },
+            
+            // ===== AJOUTEZ VOS UTILISATEURS ICI =====
+            // {
+            //     email: "nouveau@example.com",
+            //     password: "motdepasse",
+            //     name: "Nouveau User",
+            //     role: "user",
+            //     avatar: "😀"
+            // },
+        ];
+        
+        // ================================================
+        // FIN DE LA TABLE DES UTILISATEURS
+        // ================================================
+    </script>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="fixed inset-0 bg-gray-950 z-[100] flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-emerald-500/20 flex items-center justify-center">
+                    <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-100 mb-2">FLOW FORMATION</h1>
+                <p class="text-gray-400">Connectez-vous pour accéder à la formation Wordpress</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="bg-gray-900 rounded-2xl border border-gray-800 p-8">
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Identifiant</label>
+                        <input type="text" id="loginEmail" required
+                            class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition"
+                            placeholder="username">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Mot de passe</label>
+                        <div class="relative">
+                            <input type="password" id="loginPassword" required
+                                class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500 transition"
+                                placeholder="••••••••">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
+                                <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Error message -->
+                    <div id="loginError" class="hidden mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
+                        Email ou mot de passe incorrect
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition shadow-lg shadow-emerald-500/20">
+                        Se connecter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <header id="appHeader" class="hidden lg:hidden fixed top-0 left-0 right-0 bg-gray-900 border-b border-gray-800 z-40 px-4 py-3">
+        <div class="flex items-center justify-between">
+            <button id="menuToggle" class="p-2 hover:bg-gray-800 rounded-lg transition">
+                <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <span class="font-semibold text-gray-100 truncate" id="mobileTitle">Formation Complète</span>
+            <button onclick="logout()" class="p-2 hover:bg-gray-800 rounded-lg transition" title="Déconnexion">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Overlay for mobile -->
+    <div id="overlay" class="lg:hidden fixed inset-0 bg-black/70 z-40 hidden" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-[300px] bg-gray-900 border-r border-gray-800 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+        <!-- User Profile & Course Title -->
+        <div class="p-5 border-b border-gray-800">
+            <!-- User info -->
+            <div class="flex items-center justify-between mb-4 p-3 bg-gray-800/50 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <div id="userAvatar" class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-xl">👤</div>
+                    <div>
+                        <p id="userName" class="font-medium text-gray-100 text-sm">Utilisateur</p>
+                        <p id="userRole" class="text-xs text-gray-500">Membre</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="p-2 hover:bg-gray-700 rounded-lg transition" title="Déconnexion">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Course title -->
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <h2 class="font-bold text-gray-100 text-lg">Formation Complète</h2>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mb-4">
+                <div class="flex justify-between text-sm text-gray-400 mb-1">
+                    <span>Progression</span>
+                    <span class="font-medium text-emerald-400" id="progressText">0%</span>
+                </div>
+                <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-1"><span id="completedCount">0</span>/46 leçons terminées</p>
+            </div>
+            
+            <!-- Add Content Button (Admin only) -->
+            <div class="relative admin-only-block">
+                <button onclick="toggleAddMenu()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>Ajouter du contenu</span>
+                </button>
+                <!-- Dropdown Menu -->
+                <div id="addMenu" class="hidden absolute top-full left-0 right-0 mt-2 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden z-50">
+                    <button onclick="openModal('page')" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-700 transition text-left">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-gray-100">Nouvelle page</p>
+                            <p class="text-sm text-gray-400">Ajouter une leçon</p>
+                        </div>
+                    </button>
+                    <button onclick="openModal('category')" class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-700 transition text-left border-t border-gray-700">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-gray-100">Nouvelle catégorie</p>
+                            <p class="text-sm text-gray-400">Créer un socle</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lessons List -->
+        <nav id="lessonsNav" class="flex-1 overflow-y-auto sidebar-scroll p-4">
+            <!-- Generated by JavaScript -->
+        </nav>
+
+        <!-- Close button for mobile -->
+        <button class="lg:hidden absolute top-4 right-4 p-2 hover:bg-gray-800 rounded-lg transition" onclick="closeSidebar()">
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="lg:ml-[300px] min-h-screen bg-gray-950 pt-16 lg:pt-0 pb-24">
+        <div class="max-w-[800px] mx-auto px-6 py-8 lg:py-12">
+            <!-- Video Section -->
+            <div id="videoSection" class="relative w-full rounded-xl overflow-hidden bg-gray-900 mb-8 shadow-lg border border-gray-800">
+                <div class="aspect-video flex items-center justify-center relative group cursor-pointer" onclick="isAdmin() && openVideoEditor()">
+                    <div class="text-center">
+                        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-emerald-500/20 flex items-center justify-center hover:bg-emerald-500/30 transition group">
+                            <svg class="w-10 h-10 text-emerald-400 ml-1 group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 text-sm admin-only">Cliquez pour ajouter une vidéo</p>
+                        <p class="text-gray-500 text-sm" id="noVideoText">Vidéo bientôt disponible</p>
+                    </div>
+                    <!-- Edit overlay (Admin only) -->
+                    <div class="admin-only absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <span class="px-4 py-2 bg-emerald-500 text-white rounded-lg font-medium">Modifier la vidéo</span>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-gray-800">
+                    <div id="videoProgress" class="h-full bg-emerald-500 w-0"></div>
+                </div>
+            </div>
+
+            <!-- Lesson Header -->
+            <div class="mb-6">
+                <!-- Badge & Category -->
+                <div class="flex items-center gap-2 mb-3">
+                    <span id="lessonBadge" class="inline-block px-3 py-1 bg-emerald-500/10 text-emerald-400 rounded-full text-xs font-medium cursor-pointer hover:bg-emerald-500/20 transition" onclick="isAdmin() && openModal('changeParent')">
+                        Socle 1 : Analyse
+                    </span>
+                    <button onclick="openModal('changeParent')" class="admin-only p-1 hover:bg-gray-800 rounded transition" title="Changer de catégorie">
+                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Title -->
+                <div class="flex items-start gap-3 group">
+                    <h1 id="pageTitle" class="text-3xl lg:text-4xl font-bold text-gray-100 flex-1 cursor-pointer hover:text-emerald-400 transition" onclick="isAdmin() && editInline('pageTitle')">Recherche besoin</h1>
+                    <button onclick="editInline('pageTitle')" class="admin-only p-2 hover:bg-gray-800 rounded-lg transition opacity-0 group-hover:opacity-100 mt-1" title="Modifier le titre">
+                        <svg class="w-5 h-5 text-gray-500 hover:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lesson Meta -->
+            <div class="flex flex-wrap items-center gap-4 mb-8 text-sm">
+                <!-- Duration -->
+                <button onclick="isAdmin() && openModal('editDuration')" class="flex items-center gap-2 px-3 py-1.5 bg-gray-800/50 hover:bg-gray-800 rounded-lg transition group">
+                    <svg class="w-4 h-4 text-gray-500 group-hover:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="lessonDuration" class="text-gray-400 group-hover:text-gray-200">8 min</span>
+                    <svg class="admin-only w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                </button>
+
+                <!-- Order -->
+                <button onclick="isAdmin() && openModal('editOrder')" class="flex items-center gap-2 px-3 py-1.5 bg-gray-800/50 hover:bg-gray-800 rounded-lg transition group">
+                    <svg class="w-4 h-4 text-gray-500 group-hover:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                    </svg>
+                    <span id="lessonOrder" class="text-gray-400 group-hover:text-gray-200">Leçon 1 sur 46</span>
+                    <svg class="admin-only w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                </button>
+
+                <!-- Status -->
+                <span id="lessonStatus" class="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800/50 rounded-lg text-gray-500">
+                    <span class="w-2 h-2 rounded-full bg-gray-600"></span>
+                    Non terminé
+                </span>
+            </div>
+
+            <!-- Description Section -->
+            <div class="mb-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-200">Description</h2>
+                    <button onclick="openModal('editDescription')" class="admin-only flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-500 hover:text-emerald-400 hover:bg-gray-800 rounded-lg transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                        </svg>
+                        Modifier
+                    </button>
+                </div>
+                <div id="pageDescription" class="prose prose-lg prose-invert max-w-none text-gray-300 leading-relaxed space-y-4 p-4 bg-gray-900/50 rounded-xl border border-gray-800">
+                    <p>Bienvenue dans cette leçon dédiée à la recherche des besoins. Vous apprendrez à identifier et analyser les besoins de vos clients pour créer des sites web parfaitement adaptés.</p>
+                </div>
+            </div>
+
+            <!-- Learning Objectives -->
+            <div class="mb-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-200">Ce que vous allez apprendre</h2>
+                    <button onclick="openModal('editObjectives')" class="admin-only flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-500 hover:text-emerald-400 hover:bg-gray-800 rounded-lg transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                        </svg>
+                        Modifier
+                    </button>
+                </div>
+                <ul id="learningObjectives" class="space-y-3">
+                    <li class="flex items-start gap-3 p-3 bg-gray-900/50 rounded-lg border border-gray-800">
+                        <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        <span class="text-gray-300">Identifier les besoins réels du client</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Resources Section -->
+            <div class="mb-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-200">Ressources</h2>
+                    <button onclick="openModal('addResource')" class="admin-only flex items-center gap-1.5 px-3 py-1.5 text-sm text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Ajouter
+                    </button>
+                </div>
+                <div id="resourcesList" class="space-y-3">
+                    <!-- Resources will be rendered here -->
+                </div>
+                <div id="noResources" class="hidden p-8 text-center bg-gray-900/50 rounded-xl border border-dashed border-gray-700">
+                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <p class="text-gray-500 mb-3">Aucune ressource disponible</p>
+                    <button onclick="openModal('addResource')" class="admin-only px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition text-sm font-medium">
+                        Ajouter une ressource
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="mb-10">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-200">Mes notes personnelles</h2>
+                    <span class="text-xs text-gray-500">Sauvegarde automatique</span>
+                </div>
+                <textarea id="personalNotes" placeholder="Prenez vos notes ici..." class="w-full h-32 px-4 py-3 bg-gray-900/50 border border-gray-800 rounded-xl text-gray-300 placeholder-gray-600 focus:outline-none focus:border-emerald-500 resize-none transition" oninput="saveNotes()"></textarea>
+            </div>
+
+            <!-- Quick Edit Actions (Admin only) -->
+            <div class="admin-only flex flex-wrap gap-3 pt-6 border-t border-gray-800">
+                <button onclick="openModal('editAll')" class="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    <span>Modifier tout le contenu</span>
+                </button>
+                <button onclick="duplicatePage()" class="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg transition">
+                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Dupliquer</span>
+                </button>
+                <button onclick="deletePage()" class="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-red-500/10 text-gray-300 hover:text-red-400 rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span>Supprimer</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer id="bottomNav" class="fixed bottom-0 left-0 right-0 lg:left-[300px] bg-gray-900 border-t border-gray-800 z-30">
+        <div class="max-w-[800px] mx-auto px-4 py-4 flex items-center justify-between gap-4">
+            <button id="prevBtn" onclick="navigateLesson(-1)" class="flex items-center gap-2 px-4 py-2 text-gray-400 hover:text-gray-100 hover:bg-gray-800 rounded-lg transition font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span class="hidden sm:inline">Précédent</span>
+            </button>
+
+            <button id="completeBtn" onclick="toggleComplete()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-lg transition shadow-lg shadow-emerald-500/20">
+                <svg class="w-5 h-5 check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span class="btn-text">Marquer comme terminé</span>
+            </button>
+
+            <button id="nextBtn" onclick="navigateLesson(1)" class="flex items-center gap-2 px-4 py-2 text-gray-400 hover:text-gray-100 hover:bg-gray-800 rounded-lg transition font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="hidden sm:inline">Suivant</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-gray-900 rounded-2xl w-full max-w-2xl border border-gray-800 shadow-2xl my-8">
+            <div class="flex items-center justify-between p-6 border-b border-gray-800">
+                <h3 id="modalTitle" class="text-xl font-bold text-gray-100">Modifier</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-gray-800 rounded-lg transition">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 max-h-[60vh] overflow-y-auto" id="modalContent"></div>
+            <div class="flex justify-end gap-3 p-6 border-t border-gray-800">
+                <button onclick="closeModal()" class="px-4 py-2 text-gray-400 hover:text-gray-100 hover:bg-gray-800 rounded-lg transition">Annuler</button>
+                <button onclick="saveModal()" class="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-medium rounded-lg transition">Sauvegarder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 lg:left-[calc(300px+50%)] lg:-translate-x-1/2 px-4 py-2 bg-emerald-500 text-white rounded-lg shadow-lg opacity-0 transition-opacity pointer-events-none z-50">
+        Modifications sauvegardées
+    </div>
+
+    <script>
+        // ================================================
+        // SESSION & AUTH MANAGEMENT
+        // ================================================
+        let currentUser = null;
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = USERS_DATABASE.find(u => u.email.toLowerCase() === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                sessionStorage.setItem('currentUser', JSON.stringify(user));
+                document.getElementById('loginError').classList.add('hidden');
+                showApp();
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            sessionStorage.removeItem('currentUser');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginScreen').classList.add('flex');
+            document.body.classList.remove('is-admin');
+            document.getElementById('appHeader').classList.add('hidden');
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('bottomNav').classList.add('hidden');
+            
+            // Reset form
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('flex');
+            document.getElementById('appHeader').classList.remove('hidden');
+            document.getElementById('mainContent').classList.remove('hidden');
+            document.getElementById('bottomNav').classList.remove('hidden');
+            
+            // Update UI with user info
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'Administrateur' : 'Membre';
+            document.getElementById('userAvatar').textContent = currentUser.avatar;
+            
+            // Set admin mode
+            if (currentUser.role === 'admin') {
+                document.body.classList.add('is-admin');
+            } else {
+                document.body.classList.remove('is-admin');
+            }
+            
+            // Show sidebar on desktop
+            if (window.innerWidth >= 1024) {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+            }
+            
+            // Initialize app
+            initApp();
+        }
+
+        function isAdmin() {
+            return currentUser && currentUser.role === 'admin';
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('loginPassword');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>';
+            } else {
+                input.type = 'password';
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+            }
+        }
+
+        // Check for existing session
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = sessionStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            }
+        });
+
+        // ================================================
+        // COURSE DATA
+        // ================================================
+        const defaultLessonContent = {
+            description: "Contenu de la leçon à compléter...",
+            objectives: ["Objectif 1", "Objectif 2", "Objectif 3"],
+            resources: [],
+            notes: "",
+            duration: 10,
+            videoUrl: ""
+        };
+
+        const courseData = {
+            socles: [
+                {
+                    id: 1,
+                    name: "Socle 1 : Analyse",
+                    lessons: [
+                        { id: 1, title: "Recherche besoin", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), description: "Bienvenue dans cette leçon dédiée à la recherche des besoins. Vous apprendrez à identifier et analyser les besoins de vos clients.", objectives: ["Identifier les besoins réels du client", "Poser les bonnes questions", "Analyser le contexte du projet"], duration: 8 },
+                        { id: 2, title: "Recherche de la solution", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 },
+                        { id: 3, title: "Carte identité du projet", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 15 },
+                        { id: 4, title: "Mood board", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 5, title: "Typos", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 8 },
+                        { id: 6, title: "Color", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 7, title: "Assets", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 7 },
+                        { id: 8, title: "Structure", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 },
+                        { id: 9, title: "Hiérarchie visuelle", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 14 },
+                        { id: 10, title: "Déclencheur Émotions", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 11 },
+                        { id: 11, title: "Inspirations", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 9 },
+                        { id: 12, title: "Tunnel de vente/action", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 16 }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: "Socle 2 : Webdesign",
+                    lessons: [
+                        { id: 13, title: "Logiciel de conception et Ressources", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 15 },
+                        { id: 14, title: "Alignement et Grid des éléments", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 },
+                        { id: 15, title: "Zonning", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 16, title: "Wireframe", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 18 },
+                        { id: 17, title: "V1", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 20 },
+                        { id: 18, title: "Identification des mauvais éléments", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 14 },
+                        { id: 19, title: "V2", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 18 },
+                        { id: 20, title: "Negative Space", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 21, title: "Checklist analyse maquette", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 8 }
+                    ]
+                },
+                {
+                    id: 3,
+                    name: "Socle 3 : Wordpress",
+                    lessons: [
+                        { id: 22, title: "Description de Wordpress", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 23, title: "Dashboard", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 },
+                        { id: 24, title: "Nom de domaine", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 8 },
+                        { id: 25, title: "Hébergement", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 15 },
+                        { id: 26, title: "Paramétrage", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 14 },
+                        { id: 27, title: "Thème Elementor", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 },
+                        { id: 28, title: "Extensions", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 16 },
+                        { id: 29, title: "Pages", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 }
+                    ]
+                },
+                {
+                    id: 4,
+                    name: "Socle 4 : Builder",
+                    lessons: [
+                        { id: 30, title: "Installation builder", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 8 },
+                        { id: 31, title: "Edit with builder", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 15 },
+                        { id: 32, title: "Templates", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 },
+                        { id: 33, title: "Sections", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 34, title: "Rows/colonnes", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 11 },
+                        { id: 35, title: "Multimédia", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 14 },
+                        { id: 36, title: "Responsive (version mobile)", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 16 }
+                    ]
+                },
+                {
+                    id: 5,
+                    name: "Socle 5 : Finalisation",
+                    lessons: [
+                        { id: 37, title: "SEO textes & Rédactions", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 18 },
+                        { id: 38, title: "SEO médias", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 39, title: "SEO Pages", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 },
+                        { id: 40, title: "Mentions légales", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 8 },
+                        { id: 41, title: "CGU", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 8 },
+                        { id: 42, title: "Vérification vitesse de chargement", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 43, title: "Comptes", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 6 },
+                        { id: 44, title: "Favicon", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 5 },
+                        { id: 45, title: "Métadonnées", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 10 },
+                        { id: 46, title: "Publication", completed: false, ...JSON.parse(JSON.stringify(defaultLessonContent)), duration: 12 }
+                    ]
+                }
+            ]
+        };
+
+        let currentLessonId = 1;
+        let currentModalType = '';
+        let totalLessons = 46;
+
+        // ================================================
+        // INITIALIZATION
+        // ================================================
+        function initApp() {
+            loadFromStorage();
+            countTotalLessons();
+            renderSidebar();
+            loadLesson(currentLessonId);
+            updateProgress();
+        }
+
+        function countTotalLessons() {
+            totalLessons = courseData.socles.reduce((acc, socle) => acc + socle.lessons.length, 0);
+        }
+
+        // Storage
+        function saveToStorage() {
+            localStorage.setItem('courseDataV3', JSON.stringify(courseData));
+            localStorage.setItem('currentLessonId', currentLessonId);
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('courseDataV3');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                courseData.socles = parsed.socles;
+            }
+            const savedLesson = localStorage.getItem('currentLessonId');
+            if (savedLesson) {
+                currentLessonId = parseInt(savedLesson);
+            }
+        }
+
+        // Toast notification
+        function showToast(message = "Modifications sauvegardées") {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2000);
+        }
+
+        // Render Sidebar
+        function renderSidebar() {
+            const nav = document.getElementById('lessonsNav');
+            const isAdminUser = isAdmin();
+            
+            nav.innerHTML = courseData.socles.map((socle, index) => {
+                const lessonsHtml = socle.lessons.map(lesson => {
+                    return `
+                        <li>
+                            <a href="#" onclick="event.preventDefault(); loadLesson(${lesson.id})" 
+                               class="lesson-link flex items-center gap-3 px-3 py-2 rounded-lg transition group ${lesson.id === currentLessonId ? 'bg-emerald-500/10 text-emerald-400 font-medium' : 'text-gray-400 hover:bg-gray-800'}"
+                               data-lesson-id="${lesson.id}">
+                                ${lesson.completed 
+                                    ? `<svg class="w-5 h-5 text-emerald-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                       </svg>`
+                                    : `<div class="w-5 h-5 rounded-full border-2 ${lesson.id === currentLessonId ? 'border-emerald-500' : 'border-gray-600'} flex-shrink-0"></div>`
+                                }
+                                <span class="text-sm flex-1 truncate">${lesson.title}</span>
+                                ${isAdminUser ? `
+                                <span onclick="event.preventDefault(); event.stopPropagation(); editLesson(${lesson.id})" 
+                                      class="p-1 opacity-0 group-hover:opacity-100 hover:bg-gray-700 rounded transition">
+                                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </span>` : ''}
+                            </a>
+                        </li>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="mb-4">
+                        <button class="accordion-btn w-full flex items-center justify-between py-2 text-left group" onclick="toggleAccordion(this)">
+                            <span class="font-bold text-gray-100 text-sm">${socle.name}</span>
+                            <div class="flex items-center gap-1">
+                                ${isAdminUser ? `
+                                <span onclick="event.stopPropagation(); editSection(${socle.id})" class="p-1 opacity-0 group-hover:opacity-100 hover:bg-gray-700 rounded transition">
+                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </span>` : ''}
+                                <svg class="w-4 h-4 text-gray-500 transform transition-transform accordion-icon ${index < 2 ? 'rotate-0' : 'rotate-180'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </div>
+                        </button>
+                        <div class="accordion-content overflow-hidden transition-all duration-300 ${index >= 2 ? 'max-h-0' : ''}" ${index < 2 ? 'style="max-height: 1000px"' : ''}>
+                            <ul class="mt-1 space-y-1">
+                                ${lessonsHtml}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load Lesson
+        function loadLesson(lessonId) {
+            currentLessonId = lessonId;
+            const lesson = findLesson(lessonId);
+            const socle = findSocleByLessonId(lessonId);
+            
+            if (!lesson || !socle) return;
+
+            // Update title
+            document.getElementById('pageTitle').textContent = lesson.title;
+            document.getElementById('lessonBadge').textContent = socle.name;
+            document.getElementById('mobileTitle').textContent = lesson.title;
+
+            // Update meta
+            document.getElementById('lessonDuration').textContent = `${lesson.duration || 10} min`;
+            
+            // Calculate global position
+            let globalPos = 0;
+            for (const s of courseData.socles) {
+                for (const l of s.lessons) {
+                    globalPos++;
+                    if (l.id === lessonId) break;
+                }
+                if (globalPos > 0 && s.lessons.some(l => l.id === lessonId)) break;
+            }
+            document.getElementById('lessonOrder').textContent = `Leçon ${globalPos} sur ${totalLessons}`;
+
+            // Update status
+            const statusEl = document.getElementById('lessonStatus');
+            if (lesson.completed) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terminé`;
+                statusEl.classList.remove('text-gray-500');
+                statusEl.classList.add('text-emerald-400');
+            } else {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-gray-600"></span> Non terminé`;
+                statusEl.classList.remove('text-emerald-400');
+                statusEl.classList.add('text-gray-500');
+            }
+
+            // Update description
+            document.getElementById('pageDescription').innerHTML = `<p>${lesson.description || defaultLessonContent.description}</p>`;
+
+            // Update objectives
+            const objectives = lesson.objectives || defaultLessonContent.objectives;
+            document.getElementById('learningObjectives').innerHTML = objectives.map(obj => `
+                <li class="flex items-start gap-3 p-3 bg-gray-900/50 rounded-lg border border-gray-800">
+                    <svg class="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="text-gray-300">${obj}</span>
+                </li>
+            `).join('');
+
+            // Update resources
+            renderResources(lesson.resources || []);
+
+            // Update notes (user-specific)
+            const userNotes = getUserNotes(lessonId);
+            document.getElementById('personalNotes').value = userNotes;
+
+            // Update complete button
+            updateCompleteButton(lesson.completed);
+
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = lessonId === courseData.socles[0].lessons[0].id;
+            const lastSocle = courseData.socles[courseData.socles.length - 1];
+            document.getElementById('nextBtn').disabled = lessonId === lastSocle.lessons[lastSocle.lessons.length - 1].id;
+
+            // Update sidebar active state
+            document.querySelectorAll('.lesson-link').forEach(link => {
+                const id = parseInt(link.dataset.lessonId);
+                if (id === lessonId) {
+                    link.classList.remove('text-gray-400', 'hover:bg-gray-800');
+                    link.classList.add('bg-emerald-500/10', 'text-emerald-400', 'font-medium');
+                } else {
+                    link.classList.remove('bg-emerald-500/10', 'text-emerald-400', 'font-medium');
+                    link.classList.add('text-gray-400', 'hover:bg-gray-800');
+                }
+            });
+
+            saveToStorage();
+            closeSidebar();
+            window.scrollTo(0, 0);
+        }
+
+        function getUserNotes(lessonId) {
+            if (!currentUser) return '';
+            const key = `notes_${currentUser.email}_${lessonId}`;
+            return localStorage.getItem(key) || '';
+        }
+
+        function renderResources(resources) {
+            const container = document.getElementById('resourcesList');
+            const noResources = document.getElementById('noResources');
+            const isAdminUser = isAdmin();
+            
+            if (resources.length === 0) {
+                container.classList.add('hidden');
+                noResources.classList.remove('hidden');
+                return;
+            }
+
+            noResources.classList.add('hidden');
+            container.classList.remove('hidden');
+            
+            container.innerHTML = resources.map((res, idx) => `
+                <div class="flex items-center gap-4 p-4 bg-gray-900/50 rounded-xl border border-gray-800 hover:border-emerald-500/50 transition group">
+                    <div class="w-12 h-12 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
+                        ${getResourceIcon(res.type)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-100">${res.name}</p>
+                        <p class="text-sm text-gray-500">${res.type.toUpperCase()} ${res.size ? '• ' + res.size : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${isAdminUser ? `
+                        <button onclick="deleteResource(${idx})" class="p-2 opacity-0 group-hover:opacity-100 hover:bg-red-500/20 rounded-lg transition">
+                            <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>` : ''}
+                        <a href="${res.url || '#'}" target="_blank" class="p-2 hover:bg-gray-700 rounded-lg transition">
+                            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getResourceIcon(type) {
+            const icons = {
+                pdf: '<svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>',
+                video: '<svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>',
+                link: '<svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>',
+                file: '<svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>'
+            };
+            return icons[type] || icons.file;
+        }
+
+        function findLesson(lessonId) {
+            for (const socle of courseData.socles) {
+                const lesson = socle.lessons.find(l => l.id === lessonId);
+                if (lesson) return lesson;
+            }
+            return null;
+        }
+
+        function findSocleByLessonId(lessonId) {
+            for (const socle of courseData.socles) {
+                if (socle.lessons.some(l => l.id === lessonId)) return socle;
+            }
+            return null;
+        }
+
+        // Navigation
+        function navigateLesson(direction) {
+            const allLessons = courseData.socles.flatMap(s => s.lessons);
+            const currentIndex = allLessons.findIndex(l => l.id === currentLessonId);
+            const newIndex = currentIndex + direction;
+            
+            if (newIndex >= 0 && newIndex < allLessons.length) {
+                loadLesson(allLessons[newIndex].id);
+            }
+        }
+
+        // Toggle Complete
+        function toggleComplete() {
+            const lesson = findLesson(currentLessonId);
+            if (!lesson) return;
+            
+            lesson.completed = !lesson.completed;
+            updateCompleteButton(lesson.completed);
+            loadLesson(currentLessonId);
+            renderSidebar();
+            updateProgress();
+            saveToStorage();
+
+            if (lesson.completed) {
+                showToast("Leçon terminée ! 🎉");
+                setTimeout(() => navigateLesson(1), 800);
+            }
+        }
+
+        function updateCompleteButton(isCompleted) {
+            const btn = document.getElementById('completeBtn');
+            const text = btn.querySelector('.btn-text');
+            
+            if (isCompleted) {
+                btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-600', 'shadow-emerald-500/20');
+                btn.classList.add('bg-gray-700', 'hover:bg-gray-600', 'shadow-none');
+                text.textContent = 'Terminé ✓';
+            } else {
+                btn.classList.remove('bg-gray-700', 'hover:bg-gray-600', 'shadow-none');
+                btn.classList.add('bg-emerald-500', 'hover:bg-emerald-600', 'shadow-emerald-500/20');
+                text.textContent = 'Marquer comme terminé';
+            }
+        }
+
+        // Progress
+        function updateProgress() {
+            let completed = 0;
+            courseData.socles.forEach(socle => {
+                socle.lessons.forEach(lesson => {
+                    if (lesson.completed) completed++;
+                });
+            });
+            
+            const percentage = Math.round((completed / totalLessons) * 100);
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `${percentage}%`;
+            document.getElementById('completedCount').textContent = completed;
+        }
+
+        // Save notes (user-specific)
+        function saveNotes() {
+            if (!currentUser) return;
+            const key = `notes_${currentUser.email}_${currentLessonId}`;
+            localStorage.setItem(key, document.getElementById('personalNotes').value);
+        }
+
+        // Accordion
+        function toggleAccordion(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('.accordion-icon');
+            
+            if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+                content.style.maxHeight = '0px';
+                content.classList.add('max-h-0');
+                icon.classList.add('rotate-180');
+                icon.classList.remove('rotate-0');
+            } else {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                content.classList.remove('max-h-0');
+                icon.classList.remove('rotate-180');
+                icon.classList.add('rotate-0');
+            }
+        }
+
+        // Mobile Menu
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('overlay').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('overlay').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Add Menu
+        function toggleAddMenu() {
+            if (!isAdmin()) return;
+            document.getElementById('addMenu').classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#addMenu') && !e.target.closest('button[onclick*="toggleAddMenu"]')) {
+                document.getElementById('addMenu').classList.add('hidden');
+            }
+        });
+
+        // Modal System
+        function openModal(type, data = {}) {
+            if (!isAdmin() && ['page', 'category', 'editSection', 'editLesson', 'editDuration', 'editOrder', 'changeParent', 'editDescription', 'editObjectives', 'addResource', 'editAll'].includes(type)) {
+                return;
+            }
+            
+            currentModalType = type;
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+            
+            document.getElementById('addMenu').classList.add('hidden');
+            const lesson = findLesson(currentLessonId);
+            const socle = findSocleByLessonId(currentLessonId);
+
+            const modalConfigs = {
+                editDuration: {
+                    title: 'Modifier la durée',
+                    content: `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Durée de lecture (minutes)</label>
+                            <input type="number" id="modalDuration" min="1" max="180" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" value="${lesson?.duration || 10}">
+                        </div>
+                    `
+                },
+                editOrder: {
+                    title: 'Modifier l\'ordre',
+                    content: `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Position dans le socle</label>
+                                <input type="number" id="modalOrder" min="1" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" value="${socle ? socle.lessons.findIndex(l => l.id === currentLessonId) + 1 : 1}">
+                            </div>
+                            <p class="text-sm text-gray-500">La leçon sera déplacée à la position indiquée dans le socle actuel.</p>
+                        </div>
+                    `
+                },
+                changeParent: {
+                    title: 'Changer de catégorie',
+                    content: `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Socle parent</label>
+                                <select id="modalParent" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition">
+                                    ${courseData.socles.map(s => `<option value="${s.id}" ${s.id === socle?.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+                                </select>
+                            </div>
+                            <p class="text-sm text-gray-500">La leçon sera déplacée à la fin du socle sélectionné.</p>
+                        </div>
+                    `
+                },
+                editDescription: {
+                    title: 'Modifier la description',
+                    content: `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Description de la leçon</label>
+                            <textarea id="modalDescription" rows="8" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition resize-none">${lesson?.description || ''}</textarea>
+                        </div>
+                    `
+                },
+                editObjectives: {
+                    title: 'Modifier les objectifs',
+                    content: `
+                        <div class="space-y-4">
+                            <label class="block text-sm font-medium text-gray-300">Objectifs d'apprentissage</label>
+                            <div id="objectivesList" class="space-y-2">
+                                ${(lesson?.objectives || []).map((obj, i) => `
+                                    <div class="flex gap-2">
+                                        <input type="text" class="objective-input flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500" value="${obj}">
+                                        <button onclick="this.parentElement.remove()" class="p-2 hover:bg-red-500/20 rounded-lg transition">
+                                            <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button onclick="addObjective()" class="flex items-center gap-2 px-4 py-2 text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                Ajouter un objectif
+                            </button>
+                        </div>
+                    `
+                },
+                addResource: {
+                    title: 'Ajouter une ressource',
+                    content: `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Nom de la ressource</label>
+                                <input type="text" id="resourceName" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" placeholder="Ex: Guide PDF">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Type</label>
+                                <select id="resourceType" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition">
+                                    <option value="pdf">PDF</option>
+                                    <option value="video">Vidéo</option>
+                                    <option value="link">Lien</option>
+                                    <option value="file">Autre fichier</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">URL</label>
+                                <input type="url" id="resourceUrl" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" placeholder="https://...">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Taille (optionnel)</label>
+                                <input type="text" id="resourceSize" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" placeholder="Ex: 2.5 MB">
+                            </div>
+                        </div>
+                    `
+                },
+                editAll: {
+                    title: 'Modifier tout le contenu',
+                    content: `
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Titre de la leçon</label>
+                                <input type="text" id="editAllTitle" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" value="${lesson?.title || ''}">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Durée (min)</label>
+                                    <input type="number" id="editAllDuration" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" value="${lesson?.duration || 10}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Socle parent</label>
+                                    <select id="editAllParent" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition">
+                                        ${courseData.socles.map(s => `<option value="${s.id}" ${s.id === socle?.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                                <textarea id="editAllDescription" rows="4" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition resize-none">${lesson?.description || ''}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">URL Vidéo (YouTube, Vimeo...)</label>
+                                <input type="url" id="editAllVideo" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" value="${lesson?.videoUrl || ''}" placeholder="https://youtube.com/...">
+                            </div>
+                        </div>
+                    `
+                },
+                page: {
+                    title: 'Nouvelle page',
+                    content: `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Titre de la leçon</label>
+                                <input type="text" id="modalInput" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" placeholder="Ex: Introduction">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Socle</label>
+                                <select id="modalSelect" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition">
+                                    ${courseData.socles.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Durée (minutes)</label>
+                                <input type="number" id="modalPageDuration" min="1" value="10" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                        </div>
+                    `
+                },
+                category: {
+                    title: 'Nouvelle catégorie',
+                    content: `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Nom du socle</label>
+                            <input type="text" id="modalInput" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" placeholder="Ex: Socle 6 : Marketing">
+                        </div>
+                    `
+                },
+                editSection: {
+                    title: 'Modifier le socle',
+                    content: `
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Nom du socle</label>
+                            <input type="text" id="modalInput" data-socle-id="${data.id}" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" value="${data.name || ''}">
+                        </div>
+                    `
+                },
+                editLesson: {
+                    title: 'Modifier la leçon',
+                    content: `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Titre de la leçon</label>
+                                <input type="text" id="modalInput" data-lesson-id="${data.id}" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500 transition" value="${data.title || ''}">
+                            </div>
+                        </div>
+                    `
+                }
+            };
+
+            const config = modalConfigs[type];
+            if (config) {
+                title.textContent = config.title;
+                content.innerHTML = config.content;
+            }
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                const firstInput = content.querySelector('input, textarea, select');
+                if (firstInput) firstInput.focus();
+            }, 100);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('modal').classList.remove('flex');
+            currentModalType = '';
+        }
+
+        function addObjective() {
+            const list = document.getElementById('objectivesList');
+            const div = document.createElement('div');
+            div.className = 'flex gap-2';
+            div.innerHTML = `
+                <input type="text" class="objective-input flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-100 focus:outline-none focus:border-emerald-500" placeholder="Nouvel objectif">
+                <button onclick="this.parentElement.remove()" class="p-2 hover:bg-red-500/20 rounded-lg transition">
+                    <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            `;
+            list.appendChild(div);
+            div.querySelector('input').focus();
+        }
+
+        function saveModal() {
+            if (!isAdmin()) return;
+            
+            const lesson = findLesson(currentLessonId);
+            const socle = findSocleByLessonId(currentLessonId);
+
+            switch(currentModalType) {
+                case 'editDuration': {
+                    const duration = parseInt(document.getElementById('modalDuration').value);
+                    if (lesson && duration > 0) {
+                        lesson.duration = duration;
+                    }
+                    break;
+                }
+                case 'editOrder': {
+                    const newPos = parseInt(document.getElementById('modalOrder').value) - 1;
+                    if (socle && newPos >= 0) {
+                        const currentIdx = socle.lessons.findIndex(l => l.id === currentLessonId);
+                        if (currentIdx !== -1 && newPos !== currentIdx) {
+                            const [removed] = socle.lessons.splice(currentIdx, 1);
+                            socle.lessons.splice(Math.min(newPos, socle.lessons.length), 0, removed);
+                        }
+                    }
+                    break;
+                }
+                case 'changeParent': {
+                    const newSocleId = parseInt(document.getElementById('modalParent').value);
+                    if (socle && newSocleId !== socle.id) {
+                        const newSocle = courseData.socles.find(s => s.id === newSocleId);
+                        if (newSocle && lesson) {
+                            socle.lessons = socle.lessons.filter(l => l.id !== currentLessonId);
+                            newSocle.lessons.push(lesson);
+                        }
+                    }
+                    break;
+                }
+                case 'editDescription': {
+                    if (lesson) {
+                        lesson.description = document.getElementById('modalDescription').value;
+                    }
+                    break;
+                }
+                case 'editObjectives': {
+                    if (lesson) {
+                        lesson.objectives = Array.from(document.querySelectorAll('.objective-input'))
+                            .map(input => input.value.trim())
+                            .filter(v => v);
+                    }
+                    break;
+                }
+                case 'addResource': {
+                    if (lesson) {
+                        const name = document.getElementById('resourceName').value.trim();
+                        if (name) {
+                            if (!lesson.resources) lesson.resources = [];
+                            lesson.resources.push({
+                                name,
+                                type: document.getElementById('resourceType').value,
+                                url: document.getElementById('resourceUrl').value,
+                                size: document.getElementById('resourceSize').value
+                            });
+                        }
+                    }
+                    break;
+                }
+                case 'editAll': {
+                    if (lesson) {
+                        lesson.title = document.getElementById('editAllTitle').value;
+                        lesson.duration = parseInt(document.getElementById('editAllDuration').value) || 10;
+                        lesson.description = document.getElementById('editAllDescription').value;
+                        lesson.videoUrl = document.getElementById('editAllVideo').value;
+                        
+                        const newSocleId = parseInt(document.getElementById('editAllParent').value);
+                        if (socle && newSocleId !== socle.id) {
+                            const newSocle = courseData.socles.find(s => s.id === newSocleId);
+                            if (newSocle) {
+                                socle.lessons = socle.lessons.filter(l => l.id !== currentLessonId);
+                                newSocle.lessons.push(lesson);
+                            }
+                        }
+                    }
+                    break;
+                }
+                case 'page': {
+                    const title = document.getElementById('modalInput').value.trim();
+                    if (title) {
+                        const socleId = parseInt(document.getElementById('modalSelect').value);
+                        const targetSocle = courseData.socles.find(s => s.id === socleId);
+                        if (targetSocle) {
+                            const newId = Math.max(...courseData.socles.flatMap(s => s.lessons.map(l => l.id)), 0) + 1;
+                            targetSocle.lessons.push({
+                                id: newId,
+                                title,
+                                completed: false,
+                                ...JSON.parse(JSON.stringify(defaultLessonContent)),
+                                duration: parseInt(document.getElementById('modalPageDuration').value) || 10
+                            });
+                            countTotalLessons();
+                            renderSidebar();
+                            loadLesson(newId);
+                        }
+                    }
+                    break;
+                }
+                case 'category': {
+                    const name = document.getElementById('modalInput').value.trim();
+                    if (name) {
+                        const newId = Math.max(...courseData.socles.map(s => s.id), 0) + 1;
+                        courseData.socles.push({ id: newId, name, lessons: [] });
+                    }
+                    break;
+                }
+                case 'editSection': {
+                    const input = document.getElementById('modalInput');
+                    const socleId = parseInt(input.dataset.socleId);
+                    const targetSocle = courseData.socles.find(s => s.id === socleId);
+                    if (targetSocle && input.value.trim()) {
+                        targetSocle.name = input.value.trim();
+                    }
+                    break;
+                }
+                case 'editLesson': {
+                    const input = document.getElementById('modalInput');
+                    const lessonId = parseInt(input.dataset.lessonId);
+                    const targetLesson = findLesson(lessonId);
+                    if (targetLesson && input.value.trim()) {
+                        targetLesson.title = input.value.trim();
+                    }
+                    break;
+                }
+            }
+
+            saveToStorage();
+            renderSidebar();
+            loadLesson(currentLessonId);
+            updateProgress();
+            closeModal();
+            showToast();
+        }
+
+        // Quick edit functions
+        function editInline(elementId) {
+            if (!isAdmin()) return;
+            const el = document.getElementById(elementId);
+            if (elementId === 'pageTitle') {
+                openModal('editLesson', { id: currentLessonId, title: el.textContent });
+            }
+        }
+
+        function editSection(socleId) {
+            if (!isAdmin()) return;
+            const socle = courseData.socles.find(s => s.id === socleId);
+            if (socle) {
+                openModal('editSection', { id: socleId, name: socle.name });
+            }
+        }
+
+        function editLesson(lessonId) {
+            if (!isAdmin()) return;
+            const lesson = findLesson(lessonId);
+            if (lesson) {
+                openModal('editLesson', { id: lessonId, title: lesson.title });
+            }
+        }
+
+        function deleteResource(idx) {
+            if (!isAdmin()) return;
+            const lesson = findLesson(currentLessonId);
+            if (lesson?.resources) {
+                lesson.resources.splice(idx, 1);
+                saveToStorage();
+                loadLesson(currentLessonId);
+                showToast("Ressource supprimée");
+            }
+        }
+
+        function openVideoEditor() {
+            if (!isAdmin()) return;
+            openModal('editAll');
+        }
+
+        function duplicatePage() {
+            if (!isAdmin()) return;
+            const lesson = findLesson(currentLessonId);
+            const socle = findSocleByLessonId(currentLessonId);
+            if (lesson && socle) {
+                const newId = Math.max(...courseData.socles.flatMap(s => s.lessons.map(l => l.id)), 0) + 1;
+                const newLesson = JSON.parse(JSON.stringify(lesson));
+                newLesson.id = newId;
+                newLesson.title = lesson.title + ' (copie)';
+                newLesson.completed = false;
+                socle.lessons.push(newLesson);
+                countTotalLessons();
+                saveToStorage();
+                renderSidebar();
+                loadLesson(newId);
+                showToast("Page dupliquée");
+            }
+        }
+
+        function deletePage() {
+            if (!isAdmin()) return;
+            if (!confirm("Êtes-vous sûr de vouloir supprimer cette leçon ?")) return;
+            
+            const socle = findSocleByLessonId(currentLessonId);
+            if (socle && socle.lessons.length > 1) {
+                const idx = socle.lessons.findIndex(l => l.id === currentLessonId);
+                socle.lessons.splice(idx, 1);
+                const nextLesson = socle.lessons[Math.min(idx, socle.lessons.length - 1)];
+                countTotalLessons();
+                saveToStorage();
+                renderSidebar();
+                updateProgress();
+                loadLesson(nextLesson.id);
+                showToast("Page supprimée");
+            } else {
+                showToast("Impossible de supprimer la dernière leçon");
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (!currentUser) return;
+            if (document.getElementById('modal').classList.contains('flex')) {
+                if (e.key === 'Escape') closeModal();
+                if (e.key === 'Enter' && e.ctrlKey) saveModal();
+                return;
+            }
+            if (e.key === 'ArrowLeft') navigateLesson(-1);
+            if (e.key === 'ArrowRight') navigateLesson(1);
+        });
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+    </script>
+</body>
+</html>
